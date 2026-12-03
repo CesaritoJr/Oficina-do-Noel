@@ -136,7 +136,7 @@ const dom = {
 // =========================================================================
 // 1. RANKING GLOBAL (GOOGLE FIREBASE FIRESTORE + FALLBACK LOCALSTORAGE)
 // =========================================================================
-const LOCAL_RANKING_KEY = "oficina_do_noel_ranking_v1";
+const LOCAL_RANKING_KEY = "oficina_do_noel_ranking_v2";
 
 function normalizeName(name) {
   return name
