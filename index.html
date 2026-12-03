@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Oficina do Noel - 24 Personagens</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cenário Natalino Ilustrado em Camadas -->
+  <div class="christmas-scene" aria-hidden="true">
+    <div class="aurora-glow"></div>
+    <div class="moon-glow"></div>
+
+    <svg class="scenery-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e3a5f" stop-opacity="0.78" />
+          <stop offset="100%" stop-color="#0b1728" stop-opacity="0.96" />
+        </linearGradient>
+        <linearGradient id="hillGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#172d47" />
+          <stop offset="100%" stop-color="#09121e" />
+        </linearGradient>
+        <radialGradient id="windowGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stop-color="#fde047" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+
+      <!-- Montanhas nevadas -->
+      <path d="M0,620 L180,430 L340,560 L540,390 L760,570 L980,410 L1210,560 L1440,420 L1440,900 L0,900 Z" fill="url(#mountainGrad)" />
+      <path d="M180,430 L135,480 L165,475 L180,495 L205,472 L225,482 Z" fill="#dbeafe" opacity="0.58" />
+      <path d="M540,390 L485,455 L520,445 L540,470 L570,442 L600,455 Z" fill="#dbeafe" opacity="0.58" />
+      <path d="M980,410 L925,475 L960,465 L980,490 L1010,462 L1040,475 Z" fill="#dbeafe" opacity="0.58" />
+
+      <!-- Colinas -->
+      <path d="M0,710 Q360,620 720,700 T1440,670 L1440,900 L0,900 Z" fill="url(#hillGrad)" />
+
+      <!-- Pinheiros nevados esquerda -->
+      <g fill="#0c1d30">
+        <polygon points="90,500 35,660 145,660" />
+        <polygon points="90,560 25,730 155,730" />
+        <polygon points="90,630 15,810 165,810" />
+        <polygon points="185,540 140,680 230,680" />
+        <polygon points="185,600 130,760 240,760" />
+      </g>
+      <g fill="#93c5fd" opacity="0.35">
+        <polygon points="90,500 68,565 90,552 112,565" />
+        <polygon points="185,540 165,598 185,586 205,598" />
+      </g>
+
+      <!-- Pinheiros nevados direita -->
+      <g fill="#0c1d30">
+        <polygon points="1330,490 1275,650 1385,650" />
+        <polygon points="1330,555 1265,725 1395,725" />
+        <polygon points="1330,625 1255,805 1405,805" />
+        <polygon points="1225,545 1180,685 1270,685" />
+        <polygon points="1225,605 1170,765 1280,765" />
+      </g>
+      <g fill="#93c5fd" opacity="0.35">
+        <polygon points="1330,490 1308,555 1330,542 1352,555" />
+        <polygon points="1225,545 1205,603 1225,591 1245,603" />
+      </g>
+
+      <!-- Chalé iluminado -->
+      <g transform="translate(1060, 655)">
+        <rect x="12" y="28" width="66" height="44" fill="#172538" />
+        <polygon points="4,30 45,2 86,30" fill="#263b56" />
+        <polygon points="4,30 45,2 86,30 80,34 45,9 10,34" fill="#e2e8f0" opacity="0.8" />
+        <rect x="62" y="6" width="10" height="18" fill="#1e293b" />
+        <circle cx="32" cy="48" r="18" fill="url(#windowGlow)" />
+        <circle cx="58" cy="48" r="18" fill="url(#windowGlow)" />
+        <rect x="26" y="42" width="12" height="12" rx="1.5" fill="#fde047" />
+        <rect x="52" y="42" width="12" height="12" rx="1.5" fill="#fde047" />
+      </g>
+    </svg>
+  </div>
+
+  <!-- Neve animada -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-container">
+    <!-- Cabeçalho -->
+    <header class="game-header">
+      <div class="title-wrapper">
+        <span class="sparkle s1">✦</span>
+        <h1 class="game-title">Oficina do Noel</h1>
+        <span class="sparkle s2">✦</span>
+      </div>
+      <p class="game-subtitle">Arraste ou clique para juntar 3 personagens iguais na horizontal ou na vertical!</p>
+    </header>
+
+    <!-- Layout Principal -->
+    <main class="main-grid">
+      <!-- Coluna do Jogo -->
+      <section class="game-area">
+        <!-- Barra de Status (HUD) -->
+        <div class="hud-bar">
+          <div class="hud-card">
+            <div class="hud-icon gold">★</div>
+            <div class="hud-info">
+              <span class="hud-label">Pontuação</span>
+              <span class="hud-value" id="scoreValue">0</span>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="hud-icon blue">🕒</div>
+            <div class="hud-info">
+              <span class="hud-label">Tempo</span>
+              <span class="hud-value" id="timerValue">00:00</span>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="hud-icon green">🎁</div>
+            <div class="hud-info">
+              <span class="hud-label">Trios</span>
+              <span class="hud-value"><span id="triosCount">0</span> <small id="triosTotal">/ 14</small></span>
+            </div>
+          </div>
+
+          <div class="hud-card">
+            <div class="hud-icon red">🎄</div>
+            <div class="hud-info">
+              <span class="hud-label">Fase</span>
+              <span class="hud-value"><span id="levelValue">1</span> <small>/ 4</small></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estante de Madeira 6x12 -->
+        <div class="wooden-cabinet">
+          <div class="christmas-lights" aria-hidden="true">
+            <span class="bulb yellow"></span>
+            <span class="bulb red"></span>
+            <span class="bulb green"></span>
+            <span class="bulb blue"></span>
+            <span class="bulb yellow"></span>
+            <span class="bulb red"></span>
+            <span class="bulb green"></span>
+            <span class="bulb blue"></span>
+            <span class="bulb yellow"></span>
+            <span class="bulb red"></span>
+            <span class="bulb green"></span>
+            <span class="bulb blue"></span>
+            <span class="bulb yellow"></span>
+            <span class="bulb red"></span>
+          </div>
+
+          <div class="cabinet-header">
+            <span class="snowflake">❄</span>
+            <h2>Prateleiras do Noel</h2>
+            <span class="snowflake">❄</span>
+            <div class="header-actions">
+              <button id="btnToggleMusic" class="icon-btn active-music" title="Ligar/Desligar Música Natalina" aria-label="Ligar/Desligar Música Natalina">🎵</button>
+              <button id="btnRestartLevel" class="icon-btn" title="Reiniciar Fase" aria-label="Reiniciar Fase">↻</button>
+            </div>
+          </div>
+
+          <div id="toastMessage" class="toast-message" role="status" aria-live="polite"></div>
+
+          <div class="shelves-scroll-wrapper">
+            <div id="shelvesContainer" class="shelves-grid-6x12"></div>
+          </div>
+          <div id="explosionLayer" class="explosion-layer" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <!-- Coluna Lateral -->
+      <aside class="sidebar-area">
+        <div class="player-card">
+          <div class="player-card-content">
+            <span class="player-tag">✦ SUA VEZ DE JOGAR</span>
+            <h3 class="player-greeting">Olá, <span id="playerNameDisplay">Visitante</span>!</h3>
+            <p class="player-desc">24 personagens e itens natalinos na oficina!</p>
+            <button id="btnChangeName" class="link-btn">Trocar nome</button>
+          </div>
+          <div class="gift-badge" aria-hidden="true">🎁</div>
+        </div>
+
+        <div class="ranking-card">
+          <div class="ranking-header">
+            <div class="trophy-box">🏆</div>
+            <div>
+              <span class="ranking-tag">PLACAR GLOBAL</span>
+              <h3>Ranking de Natal</h3>
+            </div>
+            <span id="dbStatusBadge" class="db-badge local" title="Status da conexão com Firebase">Local</span>
+          </div>
+
+          <ul id="rankingList" class="ranking-list">
+            <li class="ranking-empty">Carregando placar...</li>
+          </ul>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Elemento fantasma para arrasto -->
+  <div id="dragGhost" class="drag-ghost" aria-hidden="true"></div>
+
+  <!-- Modal de Identificação -->
+  <div id="nameModal" class="modal-overlay active" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-box">
+      <div class="modal-icon">🎅</div>
+      <h2 id="modalTitle">Bem-vindo à Oficina do Noel!</h2>
+      <p>Digite seu nome ou apelido para entrar no Ranking de Natal. Cada jogador possui um nome exclusivo.</p>
+
+      <form id="nameForm" novalidate>
+        <input
+          type="text"
+          id="playerNameInput"
+          placeholder="Ex: Cesar, Silvia, Noel..."
+          maxlength="18"
+          autocomplete="off"
+          required
+        />
+        <p id="nameErrorMsg" class="error-msg" aria-live="assertive"></p>
+        <button type="submit" id="btnStartGame" class="primary-btn">Começar a Jogar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Fase -->
+  <div id="levelModal" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-icon" id="levelModalIcon">🎄</div>
+      <h2 id="levelModalTitle">Fase Concluída!</h2>
+      <p id="levelModalText">Você organizou todos os personagens desta etapa.</p>
+      <div class="modal-stats" id="levelModalStats"></div>
+      <button id="btnNextAction" class="primary-btn">Próxima Fase</button>
+    </div>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <!-- Configuração e Lógica -->
+  <script src="firebase-config.js"></script>
+  <script src="anime-characters.js"></script>
+  <script src="music.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
