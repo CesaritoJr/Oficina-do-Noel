@@ -2,19 +2,162 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Oficina do Noel - 24 Personagens</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+ 
+  <!-- Ajustes responsivos: carregados depois do CSS original. -->
+  <style>
+    @media (max-width: 1024px) {
+      html, body {
+        width: 100%;
+        max-width: 100%;
+        height: auto;
+        min-height: 100vh;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+      body {
+        display: block !important;
+        position: relative;
+        margin: 0;
+      }
+      *, *::before, *::after { box-sizing: border-box; }
+      .christmas-scene, #snowCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      .app-container {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: none !important;
+        margin: 0 auto;
+        padding: 12px 10px 24px !important;
+        overflow: visible !important;
+      }
+      .game-header { width: 100%; max-width: 100%; margin-inline: auto; }
+      .title-wrapper { max-width: 100%; }
+      .game-title { font-size: clamp(1.65rem, 6vw, 3rem) !important; line-height: 1.15; }
+      .game-subtitle { font-size: clamp(.8rem, 2.6vw, 1rem) !important; overflow-wrap: anywhere; }
+      .main-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        grid-template-rows: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        height: auto !important;
+        gap: 14px !important;
+      }
+      .game-area, .sidebar-area {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        grid-column: 1 !important;
+        grid-row: auto !important;
+      }
+      .sidebar-area { position: static !important; }
+      .hud-bar {
+        display: grid !important;
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        width: 100%;
+        gap: 6px !important;
+      }
+      .hud-card {
+        min-width: 0 !important;
+        width: 100% !important;
+        padding: 8px !important;
+        gap: 6px !important;
+      }
+      .hud-info { min-width: 0; }
+      .hud-label { font-size: .7rem !important; }
+      .hud-value { font-size: clamp(.85rem, 3.2vw, 1.15rem) !important; }
+      .hud-icon { flex-shrink: 0; }
+      .wooden-cabinet {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 10px 7px !important;
+        position: relative;
+      }
+      .cabinet-header {
+        display: flex !important;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        min-width: 0;
+        gap: 6px !important;
+      }
+      .cabinet-header h2 { font-size: clamp(1rem, 4vw, 1.45rem) !important; min-width: 0; }
+      .header-actions { display: flex; flex-shrink: 0; gap: 6px; }
+      .christmas-lights { max-width: 100%; }
+      .shelves-scroll-wrapper {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: none !important;
+        padding: 4px 0 !important;
+        overflow: auto !important;
+        -webkit-overflow-scrolling: touch;
+      }
+      /* As linhas e colunas originais são mantidas. O JS abaixo ajusta
+         a escala visual do tabuleiro inteiro, apenas quando necessário. */
+      .shelves-grid-6x12 { flex-shrink: 0; margin-inline: auto; }
+      .shelves-grid-6x12.mobile-board-fit {
+        width: var(--fit-board-width) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        zoom: var(--fit-board-scale) !important;
+      }
+      .player-card, .ranking-card {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+      }
+      .modal-overlay {
+        position: fixed;
+        inset: 0;
+        padding: 12px !important;
+        overflow-y: auto !important;
+      }
+      .modal-box {
+        width: 100% !important;
+        max-width: 420px !important;
+        min-width: 0 !important;
+        max-height: calc(100vh - 24px);
+        max-height: calc(100dvh - 24px);
+        overflow-y: auto;
+        margin: auto;
+      }
+      #playerNameInput { font-size: 16px !important; max-width: 100%; }
+    }
+    @media (max-width: 540px) {
+      .hud-bar { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+      .app-container { padding-inline: 8px !important; }
+      .wooden-cabinet { padding-inline: 5px !important; }
+      .game-header { margin-bottom: 10px; }
+    }
+  </style>
 </head>
 <body>
   <!-- Cenário Natalino Ilustrado em Camadas -->
   <div class="christmas-scene" aria-hidden="true">
     <div class="aurora-glow"></div>
     <div class="moon-glow"></div>
-
     <svg class="scenery-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
       <defs>
         <linearGradient id="mountainGrad" x1="0" y1="0" x2="0" y2="1">
@@ -30,16 +173,13 @@
           <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
         </radialGradient>
       </defs>
-
       <!-- Montanhas nevadas -->
       <path d="M0,620 L180,430 L340,560 L540,390 L760,570 L980,410 L1210,560 L1440,420 L1440,900 L0,900 Z" fill="url(#mountainGrad)" />
       <path d="M180,430 L135,480 L165,475 L180,495 L205,472 L225,482 Z" fill="#dbeafe" opacity="0.58" />
       <path d="M540,390 L485,455 L520,445 L540,470 L570,442 L600,455 Z" fill="#dbeafe" opacity="0.58" />
       <path d="M980,410 L925,475 L960,465 L980,490 L1010,462 L1040,475 Z" fill="#dbeafe" opacity="0.58" />
-
       <!-- Colinas -->
       <path d="M0,710 Q360,620 720,700 T1440,670 L1440,900 L0,900 Z" fill="url(#hillGrad)" />
-
       <!-- Pinheiros nevados esquerda -->
       <g fill="#0c1d30">
         <polygon points="90,500 35,660 145,660" />
@@ -52,7 +192,6 @@
         <polygon points="90,500 68,565 90,552 112,565" />
         <polygon points="185,540 165,598 185,586 205,598" />
       </g>
-
       <!-- Pinheiros nevados direita -->
       <g fill="#0c1d30">
         <polygon points="1330,490 1275,650 1385,650" />
@@ -65,7 +204,6 @@
         <polygon points="1330,490 1308,555 1330,542 1352,555" />
         <polygon points="1225,545 1205,603 1225,591 1245,603" />
       </g>
-
       <!-- Chalé iluminado -->
       <g transform="translate(1060, 655)">
         <rect x="12" y="28" width="66" height="44" fill="#172538" />
@@ -79,12 +217,9 @@
       </g>
     </svg>
   </div>
-
   <!-- Neve animada -->
   <canvas id="snowCanvas" aria-hidden="true"></canvas>
-
   <div class="app-container">
-    <!-- Cabeçalho -->
     <header class="game-header">
       <div class="title-wrapper">
         <span class="sparkle s1">✦</span>
@@ -93,12 +228,8 @@
       </div>
       <p class="game-subtitle">Arraste ou clique para juntar 3 personagens iguais na horizontal ou na vertical!</p>
     </header>
-
-    <!-- Layout Principal -->
     <main class="main-grid">
-      <!-- Coluna do Jogo -->
       <section class="game-area">
-        <!-- Barra de Status (HUD) -->
         <div class="hud-bar">
           <div class="hud-card">
             <div class="hud-icon gold">★</div>
@@ -107,7 +238,6 @@
               <span class="hud-value" id="scoreValue">0</span>
             </div>
           </div>
-
           <div class="hud-card">
             <div class="hud-icon blue">🕒</div>
             <div class="hud-info">
@@ -115,7 +245,6 @@
               <span class="hud-value" id="timerValue">00:00</span>
             </div>
           </div>
-
           <div class="hud-card">
             <div class="hud-icon green">🎁</div>
             <div class="hud-info">
@@ -123,7 +252,6 @@
               <span class="hud-value"><span id="triosCount">0</span> <small id="triosTotal">/ 14</small></span>
             </div>
           </div>
-
           <div class="hud-card">
             <div class="hud-icon red">🎄</div>
             <div class="hud-info">
@@ -132,7 +260,6 @@
             </div>
           </div>
         </div>
-
         <!-- Estante de Madeira 6x12 -->
         <div class="wooden-cabinet">
           <div class="christmas-lights" aria-hidden="true">
@@ -151,100 +278,7 @@
             <span class="bulb yellow"></span>
             <span class="bulb red"></span>
           </div>
-
           <div class="cabinet-header">
             <span class="snowflake">❄</span>
             <h2>Prateleiras do Noel</h2>
-            <span class="snowflake">❄</span>
-            <div class="header-actions">
-              <button id="btnToggleMusic" class="icon-btn active-music" title="Ligar/Desligar Música Natalina" aria-label="Ligar/Desligar Música Natalina">🎵</button>
-              <button id="btnRestartLevel" class="icon-btn" title="Reiniciar Fase" aria-label="Reiniciar Fase">↻</button>
-            </div>
-          </div>
-
-          <div id="toastMessage" class="toast-message" role="status" aria-live="polite"></div>
-
-          <div class="shelves-scroll-wrapper">
-            <div id="shelvesContainer" class="shelves-grid-6x12"></div>
-          </div>
-          <div id="explosionLayer" class="explosion-layer" aria-hidden="true"></div>
-        </div>
-      </section>
-
-      <!-- Coluna Lateral -->
-      <aside class="sidebar-area">
-        <div class="player-card">
-          <div class="player-card-content">
-            <span class="player-tag">✦ SUA VEZ DE JOGAR</span>
-            <h3 class="player-greeting">Olá, <span id="playerNameDisplay">Visitante</span>!</h3>
-            <p class="player-desc">24 personagens e itens natalinos na oficina!</p>
-            <button id="btnChangeName" class="link-btn">Trocar nome</button>
-          </div>
-          <div class="gift-badge" aria-hidden="true">🎁</div>
-        </div>
-
-        <div class="ranking-card">
-          <div class="ranking-header">
-            <div class="trophy-box">🏆</div>
-            <div>
-              <span class="ranking-tag">PLACAR GLOBAL</span>
-              <h3>Ranking de Natal</h3>
-            </div>
-            <span id="dbStatusBadge" class="db-badge local" title="Status da conexão com Firebase">Local</span>
-          </div>
-
-          <ul id="rankingList" class="ranking-list">
-            <li class="ranking-empty">Carregando placar...</li>
-          </ul>
-        </div>
-      </aside>
-    </main>
-  </div>
-
-  <!-- Elemento fantasma para arrasto -->
-  <div id="dragGhost" class="drag-ghost" aria-hidden="true"></div>
-
-  <!-- Modal de Identificação -->
-  <div id="nameModal" class="modal-overlay active" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
-      <div class="modal-icon">🎅</div>
-      <h2 id="modalTitle">Bem-vindo à Oficina do Noel!</h2>
-      <p>Digite seu nome ou apelido para entrar no Ranking de Natal. Cada jogador possui um nome exclusivo.</p>
-
-      <form id="nameForm" novalidate>
-        <input
-          type="text"
-          id="playerNameInput"
-          placeholder="Ex: Cesar, Silvia, Noel..."
-          maxlength="18"
-          autocomplete="off"
-          required
-        />
-        <p id="nameErrorMsg" class="error-msg" aria-live="assertive"></p>
-        <button type="submit" id="btnStartGame" class="primary-btn">Começar a Jogar</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal de Fase -->
-  <div id="levelModal" class="modal-overlay" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div class="modal-icon" id="levelModalIcon">🎄</div>
-      <h2 id="levelModalTitle">Fase Concluída!</h2>
-      <p id="levelModalText">Você organizou todos os personagens desta etapa.</p>
-      <div class="modal-stats" id="levelModalStats"></div>
-      <button id="btnNextAction" class="primary-btn">Próxima Fase</button>
-    </div>
-  </div>
-
-  <!-- Firebase SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-
-  <!-- Configuração e Lógica -->
-  <script src="firebase-config.js"></script>
-  <script src="anime-characters.js"></script>
-  <script src="music.js"></script>
-  <script src="game.js"></script>
-</body>
-</html>
+       

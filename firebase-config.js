@@ -1,14 +1,23 @@
 /**
  * CONFIGURAÇÃO DO GOOGLE FIREBASE (FIRESTORE)
  */
-const FIREBASE_CONFIG = {
-  apiKey: "COLE_SUA_API_KEY_AQUI",
-  authDomain: "SEU_PROJETO.firebaseapp.com",
-  projectId: "SEU_PROJETO_ID",
-  storageBucket: "SEU_PROJETO.appspot.com",
-  messagingSenderId: "000000000000",
-  appId: "1:000000000000:web:0000000000000000"
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
+
+// Your web app's Firebase configuration
+const firebaseConfig = {
+  apiKey: "AIzaSyCHl8xatzvM1eA5Sh93tVlcNsXBEqruHGM",
+  authDomain: "oficina-do-noel.firebaseapp.com",
+  projectId: "oficina-do-noel",
+  storageBucket: "oficina-do-noel.firebasestorage.app",
+  messagingSenderId: "791464078498",
+  appId: "1:791464078498:web:394d556d256905e0797bfb"
 };
+
+// Initialize Firebase
+const app = initializeApp(firebaseConfig);
 
 let db = null;
 let isFirebaseReady = false;
