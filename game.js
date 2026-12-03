@@ -107,17 +107,18 @@ async function fetchRanking() {
     dom.dbStatusBadge.textContent = "Firebase";
     dom.dbStatusBadge.className = "db-badge online";
     try {
-      const snapshot = await db
+      const snapshot = await withTimeout(db
         .collection("ranking_natal")
         .orderBy("score", "desc")
         .limit(20)
-        .get();
+        .get(), 2500);
 
       const list = [];
       snapshot.forEach((doc) => list.push(doc.data()));
       return list;
     } catch (error) {
-      console.error("Erro ao buscar ranking no Firebase:", error);
+      console.warn("Firebase indisponível; usando armazenamento local:", error.message);
+      isFirebaseReady = false;
     }
   }
 
@@ -134,10 +135,11 @@ async function checkNameExists(rawName) {
 
   if (isFirebaseReady && db) {
     try {
-      const docRef = await db.collection("ranking_natal").doc(key).get();
+      const docRef = await withTimeout(db.collection("ranking_natal").doc(key).get(), 2500);
       return docRef.exists;
     } catch (error) {
-      console.error("Erro ao verificar nome no Firebase:", error);
+      console.warn("Verificação do nome pelo Firebase excedeu o tempo; usando ranking local:", error.message);
+      isFirebaseReady = false;
     }
   }
 
@@ -158,16 +160,19 @@ async function registerPlayerName(rawName) {
 
   if (isFirebaseReady && db) {
     try {
-      await db.collection("ranking_natal").doc(key).set(newEntry);
+      await withTimeout(db.collection("ranking_natal").doc(key).set(newEntry), 2500);
       await renderRanking();
       return;
     } catch (error) {
-      console.error("Erro ao registrar jogador no Firebase:", error);
+      console.warn("Não foi possível registrar no Firebase; usando armazenamento local:", error.message);
+      isFirebaseReady = false;
     }
   }
 
   const list = await fetchRanking();
-  list.push(newEntry);
+  if (!list.some((entry) => entry.key === key)) {
+    list.push(newEntry);
+  }
   localStorage.setItem(LOCAL_RANKING_KEY, JSON.stringify(list));
   await renderRanking();
 }
@@ -178,11 +183,11 @@ async function savePlayerScore(newScore) {
   if (isFirebaseReady && db) {
     try {
       const docRef = db.collection("ranking_natal").doc(state.playerKey);
-      const doc = await docRef.get();
+      const doc = await withTimeout(docRef.get(), 2500);
       const currentBest = doc.exists ? doc.data().score || 0 : 0;
 
       if (newScore > currentBest) {
-        await docRef.set(
+        await withTimeout(docRef.set(
           {
             key: state.playerKey,
             name: state.playerName,
@@ -190,12 +195,13 @@ async function savePlayerScore(newScore) {
             updatedAt: Date.now()
           },
           { merge: true }
-        );
+        ), 2500);
       }
       await renderRanking();
       return;
     } catch (error) {
-      console.error("Erro ao salvar pontuação no Firebase:", error);
+      console.warn("Não foi possível salvar no Firebase; usando armazenamento local:", error.message);
+      isFirebaseReady = false;
     }
   }
 
@@ -264,27 +270,34 @@ dom.nameForm.addEventListener("submit", async (e) => {
   submitBtn.disabled = true;
   submitBtn.textContent = "Verificando nome...";
 
-  const exists = await checkNameExists(rawName);
-  submitBtn.disabled = false;
-  submitBtn.textContent = "Começar a Jogar";
+  try {
+    const exists = await checkNameExists(rawName);
 
-  if (exists) {
-    dom.nameErrorMsg.textContent = `O nome "${rawName}" já está em uso no ranking! Escolha outro nome.`;
-    dom.playerNameInput.focus();
-    return;
+    if (exists) {
+      dom.nameErrorMsg.textContent = `O nome "${rawName}" já está em uso no ranking! Escolha outro nome.`;
+      dom.playerNameInput.focus();
+      return;
+    }
+
+    state.playerName = rawName;
+    state.playerKey = normalizeName(rawName);
+    dom.playerNameDisplay.textContent = state.playerName;
+
+    submitBtn.textContent = "Entrando na oficina...";
+    await registerPlayerName(rawName);
+
+    dom.nameModal.classList.remove("active");
+    if (typeof ChristmasMusic !== "undefined") {
+      ChristmasMusic.start();
+    }
+    startNewGame();
+  } catch (error) {
+    console.error("Erro ao iniciar o jogo:", error);
+    dom.nameErrorMsg.textContent = "Não foi possível verificar agora. Tente novamente em alguns segundos.";
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Começar a Jogar";
   }
-
-  state.playerName = rawName;
-  state.playerKey = normalizeName(rawName);
-  dom.playerNameDisplay.textContent = state.playerName;
-
-  await registerPlayerName(rawName);
-
-  dom.nameModal.classList.remove("active");
-  if (typeof ChristmasMusic !== "undefined") {
-    ChristmasMusic.start();
-  }
-  startNewGame();
 });
 
 dom.btnChangeName.addEventListener("click", () => {
@@ -884,8 +897,6 @@ function triggerCandyExplosion(coords, pointsGained) {
 
   const cabinetRect = cabinet.getBoundingClientRect();
   const colors = ["#fde047", "#fb7185", "#4ade80", "#38bdf8", "#fb923c", "#e879f9"];
-
-  // Calcula o centro médio das peças que explodiram
   let sumX = 0;
   let sumY = 0;
   let count = 0;
@@ -902,7 +913,6 @@ function triggerCandyExplosion(coords, pointsGained) {
     sumY += cy;
     count++;
 
-    // Onda de choque em cada peça explodida
     const ring = document.createElement("div");
     ring.className = "shockwave-ring";
     ring.style.left = `${cx}px`;
@@ -910,7 +920,6 @@ function triggerCandyExplosion(coords, pointsGained) {
     layer.appendChild(ring);
     setTimeout(() => ring.remove(), 700);
 
-    // Partículas coloridas estilo doces/explosão
     for (let i = 0; i < 8; i++) {
       const angle = (Math.PI * 2 * i) / 8 + (Math.random() * 0.35 - 0.175);
       const dist = 36 + Math.random() * 44;
@@ -996,9 +1005,6 @@ dom.btnRestartLevel.addEventListener("click", () => {
   startLevel(state.currentLevelIndex);
 });
 
-// =========================================================================
-// 5. HUD E NEVE EM CAMADAS
-// =========================================================================
 function updateHUD() {
   const config = LEVELS_CONFIG[state.currentLevelIndex];
   dom.scoreValue.textContent = state.score.toLocaleString("pt-BR");
@@ -1044,13 +1050,11 @@ function initSnowfall() {
 
   function draw() {
     ctx.clearRect(0, 0, width, height);
-
     flakes.forEach((f) => {
       ctx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true);
       ctx.fill();
-
       f.y += f.d;
       f.x += Math.sin(f.y * 0.012) * 0.45;
       if (f.y > height) {
@@ -1058,7 +1062,6 @@ function initSnowfall() {
         f.x = Math.random() * width;
       }
     });
-
     requestAnimationFrame(draw);
   }
   draw();
@@ -1081,3 +1084,14 @@ window.addEventListener("DOMContentLoaded", () => {
   renderRanking();
   dom.playerNameInput.focus();
 });
+
+function withTimeout(promise, milliseconds = 2500) {
+  let timeoutId;
+  const timeout = new Promise((_, reject) => {
+    timeoutId = setTimeout(() => reject(new Error("Tempo limite da conexão excedido")), milliseconds);
+  });
+
+  return Promise.race([Promise.resolve(promise), timeout]).finally(() => {
+    clearTimeout(timeoutId);
+  });
+}

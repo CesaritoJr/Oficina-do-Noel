@@ -281,4 +281,81 @@
           <div class="cabinet-header">
             <span class="snowflake">❄</span>
             <h2>Prateleiras do Noel</h2>
-       
+            <div class="header-actions">
+              <button id="btnOpenCloseShelves" class="link-btn" type="button" aria-label="Fechar prateleiras">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="icon">
+                  <path d="M3 12h18M12 3v18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div id="toastMessage" class="toast-message"></div>
+          <div class="shelves-scroll-wrapper">
+            <div id="shelvesContainer" class="shelves-grid-6x12"></div>
+          </div>
+          <div id="explosionLayer" aria-hidden="true"></div>
+        </div>
+      </section>
+
+      <aside class="sidebar-area">
+        <div class="player-card">
+          <div>
+            <span class="player-tag">PILOTO DA OFICINA</span>
+            <strong class="player-greeting" id="playerNameDisplay">Jogador</strong>
+            <p class="player-desc">Prepare os presentes para a viagem!</p>
+            <button id="btnChangeName" class="link-btn" type="button">Trocar nome</button>
+            <button id="btnRestartLevel" class="link-btn" type="button">Reiniciar fase</button>
+          </div>
+          <div class="gift-badge">🎁</div>
+        </div>
+
+        <div class="ranking-card">
+          <div class="ranking-header">
+            <div class="trophy-box">🏆</div>
+            <div>
+              <span class="ranking-tag">RANKING</span>
+              <h3>Melhores Elfos</h3>
+            </div>
+            <span id="dbStatusBadge" class="ranking-tag">Local</span>
+          </div>
+          <div id="rankingList" class="ranking-list"></div>
+        </div>
+
+        <button id="btnToggleMusic" class="primary-btn" type="button">🔊 Música natalina</button>
+      </aside>
+    </main>
+  </div>
+
+  <div id="dragGhost" aria-hidden="true"></div>
+
+  <div id="nameModal" class="modal-overlay active">
+    <div class="modal-box">
+      <div class="modal-icon">🎅</div>
+      <h2>Bem-vindo à Oficina!</h2>
+      <p>Digite seu nome para entrar no ranking.</p>
+      <form id="nameForm">
+        <input id="playerNameInput" type="text" maxlength="24" autocomplete="name" placeholder="Seu nome" />
+        <p id="nameErrorMsg" class="error-msg"></p>
+        <button id="btnStartGame" class="primary-btn" type="submit">Começar a Jogar</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="levelModal" class="modal-overlay">
+    <div class="modal-box">
+      <div id="levelModalIcon" class="modal-icon">🎄</div>
+      <h2 id="levelModalTitle">Fase concluída!</h2>
+      <p id="levelModalText"></p>
+      <div id="levelModalStats" class="modal-stats"></div>
+      <button id="btnNextAction" class="primary-btn" type="button">Próxima fase</button>
+    </div>
+  </div>
+
+  <script src="https://www.gstatic.com/firebasejs/11.8.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.8.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
+  <script src="anime-characters.js"></script>
+  <script src="music.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
