@@ -1,41 +1,85 @@
 /**
- * OFICINA DO NOEL - LÓGICA DO JOGO (24 PERSONAGENS + ESTANTE 6x12)
+ * OFICINA DO NOEL - LÓGICA DO JOGO (24 PERSONAGENS + ESTANTE 6x6)
  */
 
-const SHELVES_COUNT = 24; // 6 linhas x 4 prateleiras triplas = 72 espaços (6x12)
+const BOARD_ROWS = 6;
+const BOARD_COLUMNS = 6;
+const SHELF_COLUMNS = BOARD_COLUMNS / 3;
+const SHELVES_COUNT = BOARD_ROWS * SHELF_COLUMNS;
+const MIN_EMPTY_SLOTS = 1;
 
 const LEVELS_CONFIG = [
   {
     level: 1,
     shelvesCount: SHELVES_COUNT,
-    triosTarget: 14,      // 42 personagens na estante 6x12
-    toyTypesCount: 10,    // 10 personagens/itens diferentes
+    triosTarget: 7,
+    startingTrios: 7,
+    bonusPieces: 0,
+    toyTypesCount: 8,
     timeLimit: 120,
-    pointsPerTrio: 100
+    pointsPerTrio: 100,
+    slotScale: 100,
+    mobileSlotScale: 100
   },
   {
     level: 2,
     shelvesCount: SHELVES_COUNT,
-    triosTarget: 17,      // 51 personagens
-    toyTypesCount: 15,    // 15 personagens/itens diferentes
+    triosTarget: 9,
+    startingTrios: 9,
+    bonusPieces: 1,
+    toyTypesCount: 12,
     timeLimit: 135,
-    pointsPerTrio: 150
+    pointsPerTrio: 150,
+    slotScale: 94,
+    mobileSlotScale: 98
   },
   {
     level: 3,
     shelvesCount: SHELVES_COUNT,
-    triosTarget: 20,      // 60 personagens
-    toyTypesCount: 20,    // 20 personagens/itens diferentes
+    triosTarget: 10,
+    startingTrios: 10,
+    bonusPieces: 2,
+    toyTypesCount: 16,
     timeLimit: 150,
-    pointsPerTrio: 220
+    pointsPerTrio: 220,
+    slotScale: 88,
+    mobileSlotScale: 96
   },
   {
     level: 4,
     shelvesCount: SHELVES_COUNT,
-    triosTarget: 23,      // 69 personagens (máximo jogável com espaços de troca)
-    toyTypesCount: 23,    // Até 23 personagens diferentes na mesma partida (de um catálogo de 24)
+    triosTarget: 11,
+    startingTrios: 10,
+    bonusPieces: 3,
+    toyTypesCount: 20,
     timeLimit: 175,
-    pointsPerTrio: 300
+    pointsPerTrio: 300,
+    slotScale: 82,
+    mobileSlotScale: 94
+  },
+  {
+    level: 5,
+    shelvesCount: SHELVES_COUNT,
+    triosTarget: 11,
+    startingTrios: 9,
+    bonusPieces: 4,
+    toyTypesCount: 22,
+    timeLimit: 190,
+    pointsPerTrio: 350,
+    slotScale: 76,
+    mobileSlotScale: 92
+  },
+  {
+    level: 6,
+    shelvesCount: SHELVES_COUNT,
+    triosTarget: 12,
+    startingTrios: 10,
+    bonusPieces: 3,
+    toyTypesCount: 24,
+    timeLimit: 205,
+    pointsPerTrio: 400,
+    slotScale: 70,
+    mobileSlotScale: 90
   }
 ];
 
@@ -309,7 +353,7 @@ dom.btnChangeName.addEventListener("click", () => {
 });
 
 // =========================================================================
-// 3. MECÂNICA DO JOGO (GRADE 6x12 + 24 PERSONAGENS)
+// 3. MECÂNICA DO JOGO (GRADE 6x6 + 24 PERSONAGENS)
 // =========================================================================
 function startNewGame() {
   state.score = 0;
@@ -328,6 +372,11 @@ function startLevel(levelIndex) {
   state.isBusy = false;
 
   generateShelves(config);
+  dom.shelvesContainer.style.setProperty("--slot-scale", `${config.slotScale}%`);
+  dom.shelvesContainer.style.setProperty(
+    "--mobile-slot-scale",
+    `${config.mobileSlotScale}%`
+  );
   updateHUD();
   renderShelves();
   showToast(`Fase ${config.level}: Junte ${config.triosTarget} trios (${config.toyTypesCount} tipos na fase)!`);
@@ -344,15 +393,19 @@ function startLevel(levelIndex) {
 }
 
 function generateShelves(config) {
-  const totalSlots = config.shelvesCount * 3; // 72 espaços (6x12)
+  const totalSlots = config.shelvesCount * 3;
   const shuffledCharacters = [...CHRISTMAS_TOYS];
   shuffleArray(shuffledCharacters);
   const availableToys = shuffledCharacters.slice(0, config.toyTypesCount);
 
   const itemsPool = [];
-  for (let i = 0; i < config.triosTarget; i++) {
+  for (let i = 0; i < config.startingTrios; i++) {
     const toy = availableToys[i % availableToys.length];
     itemsPool.push(toy.id, toy.id, toy.id);
+  }
+
+  for (let i = 0; i < config.bonusPieces; i++) {
+    itemsPool.push(availableToys[i % config.startingTrios].id);
   }
 
   while (itemsPool.length < totalSlots) {
@@ -376,11 +429,11 @@ function generateShelves(config) {
 
     // Garante que não comece com 3+ iguais alinhados na vertical ou horizontalmente seguidos
     if (validBoard) {
-      for (let col12 = 0; col12 < 12 && validBoard; col12++) {
-        for (let r = 0; r <= 3; r++) {
-          const c0 = getToyAtGrid(r, col12);
-          const c1 = getToyAtGrid(r + 1, col12);
-          const c2 = getToyAtGrid(r + 2, col12);
+      for (let col = 0; col < BOARD_COLUMNS && validBoard; col++) {
+        for (let r = 0; r <= BOARD_ROWS - 3; r++) {
+          const c0 = getToyAtGrid(r, col);
+          const c1 = getToyAtGrid(r + 1, col);
+          const c2 = getToyAtGrid(r + 2, col);
           if (c0 && c0 === c1 && c1 === c2) {
             validBoard = false;
             break;
@@ -390,11 +443,11 @@ function generateShelves(config) {
     }
 
     if (validBoard) {
-      for (let r = 0; r < 6 && validBoard; r++) {
-        for (let col12 = 0; col12 <= 9; col12++) {
-          const h0 = getToyAtGrid(r, col12);
-          const h1 = getToyAtGrid(r, col12 + 1);
-          const h2 = getToyAtGrid(r, col12 + 2);
+      for (let r = 0; r < BOARD_ROWS && validBoard; r++) {
+        for (let col = 0; col <= BOARD_COLUMNS - 3; col++) {
+          const h0 = getToyAtGrid(r, col);
+          const h1 = getToyAtGrid(r, col + 1);
+          const h2 = getToyAtGrid(r, col + 2);
           if (h0 && h0 === h1 && h1 === h2) {
             validBoard = false;
             break;
@@ -405,22 +458,72 @@ function generateShelves(config) {
   }
 }
 
-function gridToShelfSlot(row6, col12) {
-  const shelfCol = Math.floor(col12 / 3);
-  const slotIndex = col12 % 3;
-  const shelfIndex = row6 * 4 + shelfCol;
+function gridToShelfSlot(row, col) {
+  const shelfCol = Math.floor(col / 3);
+  const slotIndex = col % 3;
+  const shelfIndex = row * SHELF_COLUMNS + shelfCol;
   return { shelfIndex, slotIndex };
 }
 
 function shelfSlotToGrid(shelfIndex, slotIndex) {
-  const row6 = Math.floor(shelfIndex / 4);
-  const col12 = (shelfIndex % 4) * 3 + slotIndex;
-  return { row6, col12 };
+  const row = Math.floor(shelfIndex / SHELF_COLUMNS);
+  const col = (shelfIndex % SHELF_COLUMNS) * 3 + slotIndex;
+  return { row, col };
 }
 
-function getToyAtGrid(row6, col12) {
-  const { shelfIndex, slotIndex } = gridToShelfSlot(row6, col12);
+function getToyAtGrid(row, col) {
+  const { shelfIndex, slotIndex } = gridToShelfSlot(row, col);
   return state.shelves[shelfIndex]?.[slotIndex] || null;
+}
+
+function wouldCreateMatchAt(shelfIndex, slotIndex, toyId) {
+  const { row, col } = shelfSlotToGrid(shelfIndex, slotIndex);
+  const countInDirection = (rowStep, colStep) => {
+    let count = 0;
+    let nextRow = row + rowStep;
+    let nextCol = col + colStep;
+
+    while (
+      nextRow >= 0 &&
+      nextRow < BOARD_ROWS &&
+      nextCol >= 0 &&
+      nextCol < BOARD_COLUMNS &&
+      getToyAtGrid(nextRow, nextCol) === toyId
+    ) {
+      count++;
+      nextRow += rowStep;
+      nextCol += colStep;
+    }
+
+    return count;
+  };
+
+  const horizontalCount =
+    1 + countInDirection(0, -1) + countInDirection(0, 1);
+  const verticalCount =
+    1 + countInDirection(-1, 0) + countInDirection(1, 0);
+
+  return horizontalCount >= 3 || verticalCount >= 3;
+}
+
+function placeToyInSafeSlot(toyId, emptySlots) {
+  const candidates = [...emptySlots];
+  shuffleArray(candidates);
+  const target = candidates.find(
+    ({ shelfIndex, slotIndex }) =>
+      !wouldCreateMatchAt(shelfIndex, slotIndex, toyId)
+  );
+  if (!target) return null;
+
+  const emptyIndex = emptySlots.findIndex(
+    (slot) =>
+      slot.shelfIndex === target.shelfIndex &&
+      slot.slotIndex === target.slotIndex
+  );
+  emptySlots.splice(emptyIndex, 1);
+  state.shelves[target.shelfIndex][target.slotIndex] = toyId;
+  state.reinforcementKeys.add(`${target.shelfIndex}-${target.slotIndex}`);
+  return target;
 }
 
 function shuffleArray(arr) {
@@ -669,17 +772,17 @@ function checkMatches(shelfIndicesToCheck) {
     }
   });
 
-  // 1b) Sequências HORIZONTAIS contíguas na grade de 12 colunas (3, 4, 5 ou mais iguais em sequência)
-  for (let r = 0; r < 6; r++) {
+  // 1b) Sequências HORIZONTAIS contíguas na grade 6x6
+  for (let r = 0; r < BOARD_ROWS; r++) {
     let col = 0;
-    while (col < 12) {
+    while (col < BOARD_COLUMNS) {
       const startToy = getToyAtGrid(r, col);
       if (!startToy) {
         col++;
         continue;
       }
       let endCol = col;
-      while (endCol + 1 < 12 && getToyAtGrid(r, endCol + 1) === startToy) {
+      while (endCol + 1 < BOARD_COLUMNS && getToyAtGrid(r, endCol + 1) === startToy) {
         endCol++;
       }
       const runLen = endCol - col + 1;
@@ -700,24 +803,24 @@ function checkMatches(shelfIndicesToCheck) {
     }
   }
 
-  // 2) Combinações VERTICAIS na mesma coluna (3, 4, 5 ou 6 linhas seguidas na grade 6x12)
-  for (let col12 = 0; col12 < 12; col12++) {
+  // 2) Combinações VERTICAIS na mesma coluna da grade 6x6
+  for (let col = 0; col < BOARD_COLUMNS; col++) {
     let r = 0;
-    while (r < 6) {
-      const startToy = getToyAtGrid(r, col12);
+    while (r < BOARD_ROWS) {
+      const startToy = getToyAtGrid(r, col);
       if (!startToy) {
         r++;
         continue;
       }
       let endRow = r;
-      while (endRow + 1 < 6 && getToyAtGrid(endRow + 1, col12) === startToy) {
+      while (endRow + 1 < BOARD_ROWS && getToyAtGrid(endRow + 1, col) === startToy) {
         endRow++;
       }
       const runLen = endRow - r + 1;
       if (runLen >= 3) {
         maxSingleLineLength = Math.max(maxSingleLineLength, runLen);
         for (let row = r; row <= endRow; row++) {
-          const pos = gridToShelfSlot(row, col12);
+          const pos = gridToShelfSlot(row, col);
           touchedShelves.add(pos.shelfIndex);
           cellsToClear.set(`${pos.shelfIndex}-${pos.slotIndex}`, {
             shelfIndex: pos.shelfIndex,
@@ -735,7 +838,9 @@ function checkMatches(shelfIndicesToCheck) {
 
   const totalClearedPieces = cellsToClear.size;
   // Ativa explosão estilo Candy Crush quando mais de 3 peças ficam juntas na combinação (> 3)
-  const isExplosionCombo = totalClearedPieces > 3 || maxSingleLineLength > 3;
+  const isExplosionCombo =
+    config.level >= 2 &&
+    (totalClearedPieces > 3 || maxSingleLineLength > 3);
 
   const triosFormed = Math.max(1, Math.floor(totalClearedPieces / 3));
 
@@ -769,14 +874,13 @@ function checkMatches(shelfIndicesToCheck) {
       ? "Vertical"
       : "Horizontal";
 
-  let reinforcedList = [];
+  const reinforcedList = replenishBoardAfterMatch();
+  const extraInfo = reinforcedList.length > 0 ? ` | Surgiu: ${reinforcedList.join(", ")}` : "";
   if (isExplosionCombo) {
-    reinforcedList = replenishIncompleteToysAfterExplosion();
-    const extraInfo = reinforcedList.length > 0 ? ` | Surgiu: ${reinforcedList.join(", ")}` : "";
     showToast(`💥 EXPLOSÃO 2X (${totalClearedPieces} juntos)! +${gained} pts${extraInfo}`);
     triggerCandyExplosion(clearedCoords, gained);
   } else {
-    showToast(`✨ Trio (${orientLabel}) de ${toyLabel}! +${gained} pts!`);
+    showToast(`✨ Trio (${orientLabel}) de ${toyLabel}! +${gained} pts!${extraInfo}`);
   }
 
   if (typeof ChristmasMusic !== "undefined") {
@@ -812,8 +916,8 @@ function checkMatches(shelfIndicesToCheck) {
 }
 
 
-function replenishIncompleteToysAfterExplosion() {
-  // Conta quantos exemplares de cada personagem restaram no tabuleiro após a explosão
+function replenishBoardAfterMatch() {
+  // Conta quantos exemplares de cada personagem restaram após a combinação
   const countsByToy = new Map();
   state.shelves.forEach((shelf) => {
     shelf.forEach((toyId) => {
@@ -823,7 +927,7 @@ function replenishIncompleteToysAfterExplosion() {
     });
   });
 
-  // Coleta todos os espaços vazios disponíveis na grade 6x12
+  // Coleta todos os espaços vazios disponíveis na grade 6x6
   const emptySlots = [];
   state.shelves.forEach((shelf, shelfIndex) => {
     shelf.forEach((toyId, slotIndex) => {
@@ -847,10 +951,9 @@ function replenishIncompleteToysAfterExplosion() {
     const needed = 3 - remainder; // Se ficou 1, surgem 2; se ficaram 2, surge 1
     let spawned = 0;
 
-    for (let i = 0; i < needed && emptySlots.length > 0; i++) {
-      const target = emptySlots.pop();
-      state.shelves[target.shelfIndex][target.slotIndex] = toyId;
-      state.reinforcementKeys.add(`${target.shelfIndex}-${target.slotIndex}`);
+    for (let i = 0; i < needed && emptySlots.length > MIN_EMPTY_SLOTS; i++) {
+      const target = placeToyInSafeSlot(toyId, emptySlots);
+      if (!target) break;
       spawned++;
     }
 
@@ -866,19 +969,44 @@ function replenishIncompleteToysAfterExplosion() {
   const remainingTriosNeeded = Math.max(0, config.triosTarget - state.triosCompleted);
   const currentTotalToys = state.shelves.flat().filter(Boolean).length;
   const currentPossibleTrios = Math.floor(currentTotalToys / 3);
+  const maxPlayableTrios = Math.floor(
+    (state.shelves.length * 3 - MIN_EMPTY_SLOTS) / 3
+  );
+  const targetBoardTrios = Math.min(remainingTriosNeeded, maxPlayableTrios);
 
-  if (currentPossibleTrios < remainingTriosNeeded) {
-    const extraTrios = remainingTriosNeeded - currentPossibleTrios;
+  if (currentPossibleTrios < targetBoardTrios) {
+    const extraTrios = targetBoardTrios - currentPossibleTrios;
     const pool = [...CHRISTMAS_TOYS];
     shuffleArray(pool);
 
     for (let t = 0; t < extraTrios; t++) {
-      if (emptySlots.length < 3) break;
-      const chosenToy = pool[t % pool.length].id;
-      for (let k = 0; k < 3; k++) {
-        const slot = emptySlots.pop();
-        state.shelves[slot.shelfIndex][slot.slotIndex] = chosenToy;
-        state.reinforcementKeys.add(`${slot.shelfIndex}-${slot.slotIndex}`);
+      if (emptySlots.length < MIN_EMPTY_SLOTS + 3) break;
+      let placedTrio = false;
+
+      for (const toy of pool) {
+        const placedSlots = [];
+        for (let k = 0; k < 3; k++) {
+          const target = placeToyInSafeSlot(toy.id, emptySlots);
+          if (!target) break;
+          placedSlots.push(target);
+        }
+
+        if (placedSlots.length === 3) {
+          const toyObj = CHRISTMAS_TOYS.find((item) => item.id === toy.id);
+          addedSummary.push(`+3 ${toyObj ? toyObj.name : toy.id}`);
+          placedTrio = true;
+          break;
+        }
+
+        placedSlots.forEach(({ shelfIndex, slotIndex }) => {
+          state.shelves[shelfIndex][slotIndex] = null;
+          emptySlots.push({ shelfIndex, slotIndex });
+          state.reinforcementKeys.delete(`${shelfIndex}-${slotIndex}`);
+        });
+      }
+
+      if (!placedTrio) {
+        break;
       }
     }
   }
@@ -963,7 +1091,7 @@ function handleLevelComplete() {
   if (isLastLevel) {
     dom.levelModalIcon.textContent = "🏆";
     dom.levelModalTitle.textContent = "Oficina Completa!";
-    dom.levelModalText.textContent = `Parabéns, ${state.playerName}! Você venceu todas as 4 fases na estante 6×12 e salvou o Natal!`;
+    dom.levelModalText.textContent = `Parabéns, ${state.playerName}! Você venceu todas as ${LEVELS_CONFIG.length} fases na estante 6×6 e salvou o Natal!`;
     dom.levelModalStats.textContent = `Pontuação Final: ${state.score.toLocaleString("pt-BR")} pts`;
     dom.btnNextAction.textContent = "Jogar Novamente (Fase 1)";
     dom.btnNextAction.onclick = () => {
@@ -974,7 +1102,7 @@ function handleLevelComplete() {
     const nextLevelNum = config.level + 1;
     dom.levelModalIcon.textContent = "🎄";
     dom.levelModalTitle.textContent = `Fase ${config.level} Concluída!`;
-    dom.levelModalText.textContent = `Excelente! A Fase ${nextLevelNum} traz ainda mais variedade e desafios na estante 6×12.`;
+    dom.levelModalText.textContent = `Excelente! A Fase ${nextLevelNum} traz ainda mais variedade e desafios na estante 6×6.`;
     dom.levelModalStats.textContent = `Pontuação Acumulada: ${state.score.toLocaleString("pt-BR")} pts`;
     dom.btnNextAction.textContent = `Ir para Fase ${nextLevelNum}`;
     dom.btnNextAction.onclick = () => {

@@ -114,15 +114,7 @@
         overflow: auto !important;
         -webkit-overflow-scrolling: touch;
       }
-      /* As linhas e colunas originais são mantidas. O JS abaixo ajusta
-         a escala visual do tabuleiro inteiro, apenas quando necessário. */
-      .shelves-grid-6x12 { flex-shrink: 0; margin-inline: auto; }
-      .shelves-grid-6x12.mobile-board-fit {
-        width: var(--fit-board-width) !important;
-        min-width: 0 !important;
-        max-width: none !important;
-        zoom: var(--fit-board-scale) !important;
-      }
+      .shelves-grid-6x6 { width: 100%; }
       .player-card, .ranking-card {
         width: 100% !important;
         min-width: 0 !important;
@@ -249,18 +241,18 @@
             <div class="hud-icon green">🎁</div>
             <div class="hud-info">
               <span class="hud-label">Trios</span>
-              <span class="hud-value"><span id="triosCount">0</span> <small id="triosTotal">/ 14</small></span>
+              <span class="hud-value"><span id="triosCount">0</span> <small id="triosTotal">/ 7</small></span>
             </div>
           </div>
           <div class="hud-card">
             <div class="hud-icon red">🎄</div>
             <div class="hud-info">
               <span class="hud-label">Fase</span>
-              <span class="hud-value"><span id="levelValue">1</span> <small>/ 4</small></span>
+              <span class="hud-value"><span id="levelValue">1</span> <small>/ 6</small></span>
             </div>
           </div>
         </div>
-        <!-- Estante de Madeira 6x12 -->
+        <!-- Estante de Madeira 6x6 -->
         <div class="wooden-cabinet">
           <div class="christmas-lights" aria-hidden="true">
             <span class="bulb yellow"></span>
@@ -291,7 +283,7 @@
           </div>
           <div id="toastMessage" class="toast-message"></div>
           <div class="shelves-scroll-wrapper">
-            <div id="shelvesContainer" class="shelves-grid-6x12"></div>
+            <div id="shelvesContainer" class="shelves-grid-6x6"></div>
           </div>
           <div id="explosionLayer" aria-hidden="true"></div>
         </div>
